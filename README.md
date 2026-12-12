@@ -1,7 +1,3 @@
-<p align="center"><img src="docs/images/icon.png" width="96" alt=""></p>
-
-<h1 align="center">YUA Studio</h1>
-
 <p align="center">
 Translation toolkit for <b>You're Under Arrest</b> (逮捕しちゃうぞ, PlayStation, SLPM-86780).<br>
 Extract the scripts, translate them in a live-preview editor, repack them, and patch the game
