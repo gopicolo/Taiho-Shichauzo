@@ -1,0 +1,46 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build -c Release
+      - run: dotnet test -c Release --no-build
+
+  publish:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rid: [win-x64, linux-x64, osx-arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish
+        run: |
+          for project in Yua.Studio Yua.Cli; do
+            dotnet publish src/$project -c Release -r ${{ matrix.rid }} --self-contained \
+              -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+              -p:Version=${GITHUB_REF_NAME#v} -o publish/YuaStudio
+          done
+          cp README.md LICENSE publish/YuaStudio/
+          (cd publish && zip -r ../YuaStudio-${{ matrix.rid }}.zip YuaStudio)
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: YuaStudio-${{ matrix.rid }}.zip
