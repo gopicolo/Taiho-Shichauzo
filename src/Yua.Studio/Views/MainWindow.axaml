@@ -1,0 +1,277 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Yua.Studio.ViewModels"
+        x:Class="Yua.Studio.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="YUA Studio"
+        Icon="/Assets/yua.ico"
+        Width="1560" Height="900" MinWidth="1280" MinHeight="720"
+        Background="{StaticResource BgBrush}">
+
+  <DockPanel>
+
+    <!-- Header -->
+    <Grid DockPanel.Dock="Top" Margin="20,14,20,6" ColumnDefinitions="Auto,*,Auto,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <TextBlock Text="YUA Studio" FontSize="22" FontWeight="Bold" />
+        <TextBlock Classes="muted" VerticalAlignment="Bottom" Margin="0,0,0,3"
+                   Text="{Binding L[Subtitle]}" />
+      </StackPanel>
+      <TextBlock Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0"
+                 Text="{Binding Totals}" Foreground="{Binding TotalsBrush}" />
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding L[Language]}" />
+        <ComboBox ItemsSource="{Binding LanguageNames}" SelectedIndex="{Binding LanguageIndex}" MinWidth="120" />
+      </StackPanel>
+    </Grid>
+
+    <TabControl Margin="12,0,12,12">
+
+      <!-- ============================== Project ============================== -->
+      <TabItem Header="{Binding L[TabProject]}">
+        <Grid RowDefinitions="Auto,Auto,*" Margin="4">
+          <Border Classes="card">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" >
+              <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" Margin="0,0,0,4">
+                <TextBlock Classes="label" Text="{Binding L[DatFolder]}" />
+                <TextBlock Classes="muted" Text="{Binding L[DatFolderHint]}" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBox Grid.Row="1" Text="{Binding DatFolder}" />
+              <Button Grid.Row="1" Grid.Column="1" Margin="8,0,0,0" Content="{Binding L[Browse]}"
+                      Command="{Binding BrowseCommand}" CommandParameter="DatFolder" />
+
+              <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10" Margin="0,14,0,4">
+                <TextBlock Classes="label" Text="{Binding L[SheetFolder]}" />
+                <TextBlock Classes="muted" Text="{Binding L[SheetFolderHint]}" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBox Grid.Row="3" Text="{Binding SheetFolder}" />
+              <Button Grid.Row="3" Grid.Column="1" Margin="8,0,0,0" Content="{Binding L[Browse]}"
+                      Command="{Binding BrowseCommand}" CommandParameter="SheetFolder" />
+
+              <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="10" Margin="0,14,0,4">
+                <TextBlock Classes="label" Text="{Binding L[OutFolder]}" />
+                <TextBlock Classes="muted" Text="{Binding L[OutFolderHint]}" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBox Grid.Row="5" Text="{Binding OutFolder}" />
+              <Button Grid.Row="5" Grid.Column="1" Margin="8,0,0,0" Content="{Binding L[Browse]}"
+                      Command="{Binding BrowseCommand}" CommandParameter="OutFolder" />
+
+              <StackPanel Grid.Row="6" Orientation="Horizontal" Spacing="10" Margin="0,14,0,4">
+                <TextBlock Classes="label" Text="{Binding L[FontFolder]}" />
+                <TextBlock Classes="muted" Text="{Binding L[FontFolderHint]}" VerticalAlignment="Center" />
+              </StackPanel>
+              <Grid Grid.Row="7" ColumnDefinitions="*,Auto">
+                <TextBox Text="{Binding FontFolder}" />
+                <TextBlock Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding FontNote}"
+                           Foreground="#5CC98A" FontSize="12" />
+              </Grid>
+              <Button Grid.Row="7" Grid.Column="1" Margin="8,0,0,0" Content="{Binding L[Browse]}"
+                      Command="{Binding BrowseCommand}" CommandParameter="FontFolder" />
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1" Margin="0,12" ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="accent" Content="{Binding L[Extract]}" Command="{Binding ExtractCommand}" />
+              <Button Classes="accent" Content="{Binding L[Repack]}" Command="{Binding RepackCommand}" />
+              <Button Content="{Binding L[CheckWidths]}" Command="{Binding CheckWidthsCommand}" />
+              <Button Content="{Binding L[SelfTest]}" Command="{Binding SelfTestCommand}" />
+            </StackPanel>
+            <ProgressBar Grid.Column="2" Width="180" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+          </Grid>
+
+          <Border Grid.Row="2" Classes="card" Padding="0">
+            <Panel>
+              <TextBlock Margin="16" Classes="muted" FontSize="13" TextWrapping="Wrap" LineHeight="22"
+                         Text="{Binding L[Workflow]}" IsVisible="{Binding !Log.Count}" />
+              <ListBox Classes="log" ItemsSource="{Binding Log}" Background="Transparent" Padding="8">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LogLine">
+                    <SelectableTextBlock Text="{Binding Text}" Foreground="{Binding Brush}"
+                                         FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Panel>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================== Editor ============================== -->
+      <TabItem Header="{Binding L[TabEditor]}">
+        <Grid ColumnDefinitions="200,6,*,6,Auto" Margin="4">
+
+          <!-- Script list -->
+          <Border Classes="card" Padding="8">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Classes="h2" Margin="6,2,0,8" Text="{Binding L[Files]}" />
+              <ListBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding SelectedSheet}" Background="Transparent">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SheetItem">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Name}" />
+                      <TextBlock Grid.Column="1" Text="{Binding Progress}" Foreground="{Binding ProgressBrush}" FontSize="11"
+                                 VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+          <GridSplitter Grid.Column="1" Background="Transparent" ResizeDirection="Columns" />
+
+          <!-- Lines + editor -->
+          <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+              <TextBox Watermark="{Binding L[Search]}" Text="{Binding SearchText}" />
+              <ComboBox Grid.Column="1" Margin="8,0,0,0" MinWidth="150"
+                        ItemsSource="{Binding FilterNames}" SelectedIndex="{Binding FilterIndex}" />
+            </Grid>
+
+            <Border Grid.Row="1" Classes="card" Padding="4">
+              <ListBox x:Name="LineList" ItemsSource="{Binding FilteredLines}" SelectedItem="{Binding SelectedLine}"
+                       Background="Transparent">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LineItem">
+                    <Grid ColumnDefinitions="24,58,*,*">
+                      <TextBlock Text="{Binding Glyph}" Foreground="{Binding Brush}" FontWeight="Bold" />
+                      <TextBlock Grid.Column="1" Text="{Binding Id}" Classes="muted" />
+                      <TextBlock Grid.Column="2" Margin="0,0,12,0" Text="{Binding Original}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="3" Text="{Binding Translation}" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
+
+            <Border Grid.Row="2" Classes="card" Margin="0,8,0,0">
+              <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <TextBlock Classes="h2" Text="{Binding EditorTitle}" />
+                  <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="muted" Text="{Binding L[Original]}" />
+                <Border Background="{StaticResource BgBrush}" CornerRadius="6" Padding="10,8">
+                  <SelectableTextBlock Text="{Binding OriginalText}" TextWrapping="Wrap" FontSize="15"
+                                       Foreground="{StaticResource MutedBrush}" />
+                </Border>
+                <TextBlock Text="{Binding SpeakerText}" IsVisible="{Binding HasSpeaker}" Foreground="{StaticResource AccentBrush}"
+                           TextWrapping="Wrap" FontSize="12" />
+                <TextBlock Classes="muted" Margin="0,4,0,0" Text="{Binding L[Translation]}" />
+                <TextBox x:Name="TranslationBox" Text="{Binding TranslationText}" TextWrapping="Wrap"
+                         AcceptsReturn="False" MinHeight="70" FontSize="15" />
+                <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{Binding L[EditorKeys]}" />
+                <WrapPanel Margin="0,4,0,0">
+                  <Button Content="{Binding L[Previous]}" Command="{Binding MoveCommand}" CommandParameter="-1" />
+                  <Button Content="{Binding L[Next]}" Command="{Binding MoveCommand}" CommandParameter="1" />
+                  <Button Classes="accent" Content="{Binding L[NextPending]}" Command="{Binding NextPendingCommand}" />
+                  <Button Content="{Binding L[CopyOriginal]}" Command="{Binding CopyOriginalCommand}" />
+                  <Button Content="{Binding L[Clear]}" Command="{Binding ClearTranslationCommand}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </Grid>
+          <GridSplitter Grid.Column="3" Background="Transparent" ResizeDirection="Columns" />
+
+          <!-- Preview -->
+          <Border Grid.Column="4" Classes="card" Width="768">
+            <DockPanel>
+              <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,10">
+                <TextBlock Classes="h2" Text="{Binding L[Preview]}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding L[Font]}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox Grid.Column="2" ItemsSource="{Binding Fonts}" SelectedItem="{Binding SelectedFont}" MinWidth="130" />
+              </Grid>
+              <TextBlock DockPanel.Dock="Bottom" Classes="muted" TextWrapping="Wrap" Margin="0,10,0,0"
+                         Text="{Binding L[PreviewLegend]}" />
+              <StackPanel Spacing="12">
+                <LayoutTransformControl HorizontalAlignment="Left">
+                  <LayoutTransformControl.LayoutTransform>
+                    <ScaleTransform ScaleX="2" ScaleY="2" />
+                  </LayoutTransformControl.LayoutTransform>
+                  <Image Source="{Binding Preview}" Stretch="None" RenderOptions.BitmapInterpolationMode="None" />
+                </LayoutTransformControl>
+                <ItemsControl ItemsSource="{Binding Info}" x:Name="InfoList">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:InfoLine">
+                      <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" TextWrapping="Wrap" Margin="0,2"
+                                 FontFamily="Cascadia Mono,Consolas,DejaVu Sans Mono,monospace" FontSize="12" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <!-- ============================== Names ============================== -->
+      <TabItem Header="{Binding L[TabNames]}">
+        <Border Classes="card" Margin="4">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,10">
+              <TextBlock Classes="h2" Text="{Binding L[NamesTitle]}" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding L[NamesHint]}" />
+              <Grid ColumnDefinitions="360,*" Margin="0,6,0,0">
+                <TextBox Watermark="{Binding L[NameSearch]}" Text="{Binding NameSearch}" />
+                <TextBlock Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center" Text="{Binding NamesSummary}" />
+              </Grid>
+              <Grid ColumnDefinitions="260,*,90,70" Margin="12,8,12,0">
+                <TextBlock Classes="muted" Text="{Binding L[NameOriginal]}" />
+                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding L[NameTranslation]}" />
+                <TextBlock Grid.Column="2" Classes="muted" Text="px" HorizontalAlignment="Right" />
+                <TextBlock Grid.Column="3" Classes="muted" Text="{Binding L[NameUses]}" HorizontalAlignment="Right" />
+              </Grid>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding FilteredNames}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:NameItem">
+                  <Grid ColumnDefinitions="260,*,90,70">
+                    <SelectableTextBlock Text="{Binding Original}" VerticalAlignment="Center" FontSize="15" />
+                    <TextBox Grid.Column="1" Text="{Binding Translation}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Width}" Foreground="{Binding WidthBrush}"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding Count}" Classes="muted"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+      </TabItem>
+
+      <!-- ============================== Executable ============================== -->
+      <TabItem Header="{Binding L[TabExecutable]}">
+        <Border Classes="card" Margin="4" VerticalAlignment="Top">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="{Binding L[ExeTitle]}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding L[ExeHint]}" Margin="0,0,0,10" />
+
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Classes="label" Text="{Binding L[ExePath]}" />
+              <TextBlock Classes="muted" Text="{Binding L[ExePathHint]}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding ExePath}" />
+              <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding L[Browse]}"
+                      Command="{Binding BrowseCommand}" CommandParameter="ExePath" />
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+              <TextBlock Classes="label" Text="{Binding L[ExeOut]}" />
+              <TextBlock Classes="muted" Text="{Binding L[ExeOutHint]}" VerticalAlignment="Center" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding ExeOutFolder}" />
+              <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding L[Browse]}"
+                      Command="{Binding BrowseCommand}" CommandParameter="ExeOutFolder" />
+            </Grid>
+
+            <Button Classes="accent" Margin="0,16,0,0" Content="{Binding L[ApplyVwf]}" Command="{Binding ApplyVwfCommand}" />
+            <TextBlock Text="{Binding ExeStatus}" Foreground="{Binding ExeStatusBrush}" Margin="0,8,0,0" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

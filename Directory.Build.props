@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Authors>YUA Studio contributors</Authors>
+    <Product>YUA Studio</Product>
+    <Copyright>Copyright (c) 2026 YUA Studio contributors</Copyright>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <AvaloniaTelemetryOptOut>true</AvaloniaTelemetryOptOut>
+  </PropertyGroup>
+</Project>

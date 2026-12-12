@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+publish/
+*.user
+.vs/
+.idea/
+*.swp
+
+# Game data: never commit it
+*.DAT
+*.dat
+SLPM_*
+*.bin
+!src/Yua.Core/Resources/sjis.bin
+*.cue
+*.iso
+*.chd
+
+# Translation projects live outside the repository
+sheets/
+.recipes/
+.backup/
